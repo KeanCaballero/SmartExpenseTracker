@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 
 namespace SmartExpenseTracker.Models
 {
@@ -12,5 +12,9 @@ namespace SmartExpenseTracker.Models
         public string Description { get; set; }
         public DateTime ExpenseDate { get; set; }
         public DateTime CreatedAt { get; set; }
+
+        // ── Recurring Expenses (new columns in DB) ────────────────────────────
+        public bool IsRecurring { get; set; } = false;
+        public string RecurrenceType { get; set; }  // "daily", "weekly", "monthly", or null
     }
 }

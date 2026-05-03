@@ -47,6 +47,8 @@
     <Reference Include="System.Configuration" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Data\SavingsGoalRepository.cs" />
+    <Compile Include="Forms\SavingsGoalsForm.cs" />
     <Compile Include="Models\User.cs" />
     <Compile Include="Models\Category.cs" />
     <Compile Include="Models\Expense.cs" />
@@ -57,14 +59,21 @@
     <Compile Include="Data\CategoryRepository.cs" />
     <Compile Include="Data\BudgetRepository.cs" />
     <Compile Include="Services\AuthService.cs" />
+    <Compile Include="Services\RecurringService.cs" />
     <Compile Include="Services\ReportService.cs" />
     <Compile Include="Forms\LoginForm.cs" />
-    <Compile Include="Forms\RegisterForm.cs" />
+    <Compile Include="Forms\RegisterForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Forms\ClientDashboard.cs" />
     <Compile Include="Forms\AdminDashboard.cs" />
     <Compile Include="Forms\AddEditExpenseForm.cs" />
-    <Compile Include="Forms\ManageBudgetsForm.cs" />
-    <Compile Include="Forms\ManageCategoriesForm.cs" />
+    <Compile Include="Forms\ManageBudgetsForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\ManageCategoriesForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Forms\ProfileForm.cs" />
     <Compile Include="Helpers\UserSession.cs" />
     <Compile Include="Helpers\ThemeManager.cs" />

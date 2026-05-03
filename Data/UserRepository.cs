@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using MySql.Data.MySqlClient;
 using SmartExpenseTracker.Models;
 
@@ -20,10 +20,7 @@ namespace SmartExpenseTracker.Data
                     cmd.Parameters.AddWithValue("@user", username);
                     cmd.Parameters.AddWithValue("@pass", password);
                     using (var reader = cmd.ExecuteReader())
-                    {
-                        if (reader.Read())
-                            return MapUser(reader);
-                    }
+                        if (reader.Read()) return MapUser(reader);
                 }
             }
             return null;
@@ -48,7 +45,7 @@ namespace SmartExpenseTracker.Data
             using (var conn = Database.GetConnection())
             {
                 conn.Open();
-                string sql = @"INSERT INTO users (username, password_hash, full_name, role) 
+                string sql = @"INSERT INTO users (username, password_hash, full_name, role)
                                VALUES (@user, SHA2(@pass, 256), @name, 'Client')";
                 using (var cmd = new MySqlCommand(sql, conn))
                 {
@@ -69,10 +66,8 @@ namespace SmartExpenseTracker.Data
                 string sql = "SELECT * FROM users ORDER BY created_date DESC";
                 using (var cmd = new MySqlCommand(sql, conn))
                 using (var reader = cmd.ExecuteReader())
-                {
                     while (reader.Read())
                         list.Add(MapUser(reader));
-                }
             }
             return list;
         }
@@ -86,6 +81,58 @@ namespace SmartExpenseTracker.Data
                 using (var cmd = new MySqlCommand(sql, conn))
                 {
                     cmd.Parameters.AddWithValue("@status", isActive ? 1 : 0);
+                    cmd.Parameters.AddWithValue("@id", userId);
+                    return cmd.ExecuteNonQuery() > 0;
+                }
+            }
+        }
+
+        // ── NEW: Update full name ─────────────────────────────────────────────
+        public bool UpdateFullName(int userId, string fullName)
+        {
+            using (var conn = Database.GetConnection())
+            {
+                conn.Open();
+                string sql = "UPDATE users SET full_name = @name WHERE user_id = @id";
+                using (var cmd = new MySqlCommand(sql, conn))
+                {
+                    cmd.Parameters.AddWithValue("@name", fullName);
+                    cmd.Parameters.AddWithValue("@id", userId);
+                    return cmd.ExecuteNonQuery() > 0;
+                }
+            }
+        }
+
+        // ── NEW: Verify current password ──────────────────────────────────────
+        public bool VerifyPassword(int userId, string password)
+        {
+            using (var conn = Database.GetConnection())
+            {
+                conn.Open();
+                string sql = @"SELECT COUNT(*) FROM users 
+                               WHERE user_id = @id 
+                               AND password_hash = SHA2(@pass, 256)";
+                using (var cmd = new MySqlCommand(sql, conn))
+                {
+                    cmd.Parameters.AddWithValue("@id", userId);
+                    cmd.Parameters.AddWithValue("@pass", password);
+                    return (long)cmd.ExecuteScalar() > 0;
+                }
+            }
+        }
+
+        // ── NEW: Update password ──────────────────────────────────────────────
+        public bool UpdatePassword(int userId, string newPassword)
+        {
+            using (var conn = Database.GetConnection())
+            {
+                conn.Open();
+                string sql = @"UPDATE users 
+                               SET password_hash = SHA2(@pass, 256) 
+                               WHERE user_id = @id";
+                using (var cmd = new MySqlCommand(sql, conn))
+                {
+                    cmd.Parameters.AddWithValue("@pass", newPassword);
                     cmd.Parameters.AddWithValue("@id", userId);
                     return cmd.ExecuteNonQuery() > 0;
                 }
